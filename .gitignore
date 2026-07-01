@@ -1,0 +1,10 @@
+# 白名单式：默认忽略所有东西（包括所有 project folder、.remember 等），
+# 只放行 schema、viewer、README 和本文件。
+# => 以后新增的 project folder 会自动被忽略，不用改这里。
+
+/*
+
+!/_schema/
+!/_viewer/
+!/README.md
+!/.gitignore

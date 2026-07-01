@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://logos.ai/schemas/quotation-module.schema.json",
+  "title": "Quotation Module",
+  "description": "描述一个 project 里的单个 module（功能模块）。用于内部算价底稿 + 技术范围界定。每个 module 一个 JSON 文件。",
+  "type": "object",
+  "required": ["module_id", "name", "summary", "background", "models", "tables"],
+  "additionalProperties": false,
+  "properties": {
+    "module_id": {
+      "type": "string",
+      "description": "模块编号，例：M1、M2。整个 project 内唯一。",
+      "pattern": "^M[0-9]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "模块名称，例：Platform / Tenant / Access Control。"
+    },
+    "summary": {
+      "type": "string",
+      "description": "一句话概括这个模块是做什么的（给顾客/自己快速理解范围）。"
+    },
+    "background": {
+      "type": "string",
+      "description": "背景 / 为什么需要这个模块、解决什么问题、有什么前提或假设。"
+    },
+    "platform": {
+      "type": "array",
+      "description": "涉及的技术层。",
+      "items": {
+        "type": "string",
+        "enum": ["Web", "Backend", "Mobile", "Web/Backend", "Infra"]
+      }
+    },
+    "estimated_days": {
+      "type": "number",
+      "description": "本模块估算人天（= 各 feature est_days 之和）。",
+      "minimum": 0
+    },
+    "price_rm": {
+      "type": "number",
+      "description": "本模块报价 RM（= estimated_days × day_rate）。",
+      "minimum": 0
+    },
+    "features": {
+      "type": "array",
+      "description": "模块下的功能明细（对应 quotation 表里的 1.1、1.2…）。",
+      "items": {
+        "type": "object",
+        "required": ["no", "name", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "no": { "type": "string", "description": "功能编号，例：1.1" },
+          "name": { "type": "string", "description": "功能名称" },
+          "description": { "type": "string", "description": "描述 / 备注" },
+          "platform": {
+            "type": "string",
+            "enum": ["Web", "Backend", "Mobile", "Web/Backend", "Infra"]
+          },
+          "est_days": { "type": "number", "minimum": 0 },
+          "price_rm": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "description": "本模块涉及的领域模型 / 实体（业务对象层面，非 DB 层面）。",
+      "items": {
+        "type": "object",
+        "required": ["name", "description", "fields"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "description": "模型名，例：Loan、Client。" },
+          "description": { "type": "string", "description": "这个模型代表什么。" },
+          "fields": {
+            "type": "array",
+            "description": "模型属性。",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string", "description": "逻辑类型，例：string、decimal、date、enum、fk。" },
+                "description": { "type": "string" }
+              }
+            }
+          },
+          "relations": {
+            "type": "array",
+            "description": "与其他模型的关系。",
+            "items": {
+              "type": "object",
+              "required": ["type", "target"],
+              "additionalProperties": false,
+              "properties": {
+                "type": { "type": "string", "enum": ["belongs_to", "has_one", "has_many", "many_to_many"] },
+                "target": { "type": "string", "description": "目标模型名。" },
+                "description": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "description": "本模块涉及的数据库表（DB 层面）。",
+      "items": {
+        "type": "object",
+        "required": ["name", "description", "columns"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "description": "表名，例：loans、payments。" },
+          "description": { "type": "string" },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string", "description": "DB 类型，例：uuid、varchar、decimal(15,2)、timestamptz、boolean。" },
+                "constraints": {
+                  "type": "array",
+                  "description": "约束，例：PK、FK、NOT NULL、UNIQUE、INDEX、ENCRYPTED。",
+                  "items": { "type": "string" }
+                },
+                "description": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
